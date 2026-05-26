@@ -1,0 +1,54 @@
+openapi: 3.1.0
+info:
+  title: Ginja Claims API
+  version: 0.1.0
+servers:
+  - url: /api/claims
+paths:
+  /claims:
+    get:
+      operationId: listClaims
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, total]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/Claim' }
+                  total: { type: integer }
+  /claims/{id}:
+    get:
+      operationId: getClaim
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Claim' }
+        '404':
+          description: Not found
+components:
+  schemas:
+    Claim:
+      type: object
+      required: [id, policyId, member, provider, amount, status, submittedAt]
+      properties:
+        id: { type: string, example: CLM-50231 }
+        policyId: { type: string, example: POL-1001 }
+        member: { type: string, example: 'Wanjiru Kamau' }
+        provider: { type: string, example: 'Aga Khan University Hospital' }
+        amount: { type: number, example: 28450 }
+        status:
+          type: string
+          enum: [submitted, in_review, approved, rejected, paid]
+        submittedAt: { type: string, format: date-time }
